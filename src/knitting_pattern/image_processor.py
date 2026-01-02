@@ -40,7 +40,8 @@ class ImageProcessor:
         self,
         grid_width: int,
         grid_height: int,
-        border_width: int,
+        border_top_bottom: int,
+        border_left_right: int,
         size: str
     ) -> Tuple[int, int]:
         """
@@ -52,20 +53,21 @@ class ImageProcessor:
         Args:
             grid_width: Total width of the grid in stitches
             grid_height: Total height of the grid in stitches
-            border_width: Width of border in stitches on each side
+            border_top_bottom: Width of border on top and bottom
+            border_left_right: Width of border on left and right
             size: Size category ('small', 'medium', or 'large')
 
         Returns:
             Tuple of (image_width, image_height) in stitches
         """
         # Calculate available space (excluding borders on all sides)
-        available_width = grid_width - (2 * border_width)
-        available_height = grid_height - (2 * border_width)
+        available_width = grid_width - (2 * border_left_right)
+        available_height = grid_height - (2 * border_top_bottom)
 
         if available_width <= 0 or available_height <= 0:
             raise ValueError(
-                f"Border width ({border_width}) is too large for grid size "
-                f"({grid_width} x {grid_height})"
+                f"Border dimensions (top/bottom: {border_top_bottom}, left/right: {border_left_right}) "
+                f"are too large for grid size ({grid_width} x {grid_height})"
             )
 
         # Apply size ratio

@@ -28,7 +28,8 @@ class GridGenerator:
 
     def create_grid(
         self,
-        border_width: int,
+        border_top_bottom: int,
+        border_left_right: int,
         border_color: Tuple[int, int, int],
         background_color: Tuple[int, int, int],
         image: Image.Image = None,
@@ -39,7 +40,8 @@ class GridGenerator:
         Create the complete stitch grid.
 
         Args:
-            border_width: Width of border in stitches on each side
+            border_top_bottom: Width of border on top and bottom in rows/stitches
+            border_left_right: Width of border on left and right in stitches
             border_color: RGB tuple for border color
             background_color: RGB tuple for background color
             image: Optional PIL Image to place in center
@@ -49,21 +51,28 @@ class GridGenerator:
         Returns:
             Numpy array of shape (height, width, 3) with RGB values
         """
-        # Validate border width
-        if border_width < 0:
-            raise ValueError("Border width cannot be negative")
-        if border_width * 2 >= self.width or border_width * 2 >= self.height:
+        # Validate border widths
+        if border_top_bottom < 0:
+            raise ValueError("Border top/bottom cannot be negative")
+        if border_left_right < 0:
+            raise ValueError("Border left/right cannot be negative")
+        if border_left_right * 2 >= self.width:
             raise ValueError(
-                f"Border width ({border_width}) is too large for grid size "
-                f"({self.width} x {self.height})"
+                f"Border left/right ({border_left_right}) is too large for grid width "
+                f"({self.width})"
+            )
+        if border_top_bottom * 2 >= self.height:
+            raise ValueError(
+                f"Border top/bottom ({border_top_bottom}) is too large for grid height "
+                f"({self.height})"
             )
 
         # 1. Initialize grid with background color
         grid = np.full((self.height, self.width, 3), background_color, dtype=np.uint8)
 
         # 2. Apply border
-        if border_width > 0:
-            grid = self._apply_border(grid, border_width, border_color)
+        if border_top_bottom > 0 or border_left_right > 0:
+            grid = self._apply_border(grid, border_top_bottom, border_left_right, border_color)
 
         # 3. Place and quantize image in center (if provided)
         if image is not None and image_palette is not None:
@@ -71,7 +80,8 @@ class GridGenerator:
                 grid,
                 image,
                 image_palette,
-                border_width,
+                border_top_bottom,
+                border_left_right,
                 image_size,
                 background_color
             )
@@ -81,31 +91,37 @@ class GridGenerator:
     def _apply_border(
         self,
         grid: np.ndarray,
-        border_width: int,
+        border_top_bottom: int,
+        border_left_right: int,
         border_color: Tuple[int, int, int]
     ) -> np.ndarray:
         """
-        Apply border around grid edges.
+        Apply border around grid edges with different widths for horizontal and vertical.
 
         Args:
             grid: Numpy array representing the grid
-            border_width: Width of border in stitches
+            border_top_bottom: Width of border on top and bottom in rows
+            border_left_right: Width of border on left and right in stitches
             border_color: RGB tuple for border
 
         Returns:
             Grid with border applied
         """
         # Top border
-        grid[:border_width, :] = border_color
+        if border_top_bottom > 0:
+            grid[:border_top_bottom, :] = border_color
 
         # Bottom border
-        grid[-border_width:, :] = border_color
+        if border_top_bottom > 0:
+            grid[-border_top_bottom:, :] = border_color
 
         # Left border
-        grid[:, :border_width] = border_color
+        if border_left_right > 0:
+            grid[:, :border_left_right] = border_color
 
         # Right border
-        grid[:, -border_width:] = border_color
+        if border_left_right > 0:
+            grid[:, -border_left_right:] = border_color
 
         return grid
 
@@ -114,7 +130,8 @@ class GridGenerator:
         grid: np.ndarray,
         image: Image.Image,
         palette: List[Tuple[int, int, int]],
-        border_width: int,
+        border_top_bottom: int,
+        border_left_right: int,
         image_size: str,
         background_color: Tuple[int, int, int]
     ) -> np.ndarray:
@@ -125,7 +142,8 @@ class GridGenerator:
             grid: Numpy array representing the grid
             image: PIL Image to place
             palette: List of RGB colors to quantize image to
-            border_width: Width of border (to calculate available space)
+            border_top_bottom: Width of border on top and bottom
+            border_left_right: Width of border on left and right
             image_size: Size category ('small', 'medium', 'large')
             background_color: RGB tuple for background (used for transparent pixels)
 
@@ -136,7 +154,8 @@ class GridGenerator:
         image_width, image_height = self.image_processor.calculate_image_dimensions(
             self.width,
             self.height,
-            border_width,
+            border_top_bottom,
+            border_left_right,
             image_size
         )
 
@@ -156,11 +175,11 @@ class GridGenerator:
         quantized_image = self._quantize_to_palette(image_array, palette, background_color)
 
         # Calculate position to center the image
-        available_width = self.width - (2 * border_width)
-        available_height = self.height - (2 * border_width)
+        available_width = self.width - (2 * border_left_right)
+        available_height = self.height - (2 * border_top_bottom)
 
-        x_offset = border_width + (available_width - image_width) // 2
-        y_offset = border_width + (available_height - image_height) // 2
+        x_offset = border_left_right + (available_width - image_width) // 2
+        y_offset = border_top_bottom + (available_height - image_height) // 2
 
         # Place quantized image in grid
         grid[

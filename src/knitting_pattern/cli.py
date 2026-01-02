@@ -35,10 +35,16 @@ def cli():
     help='Path to the image file to use in the pattern'
 )
 @click.option(
-    '--border-width',
+    '--border-top-bottom',
     required=True,
     type=int,
-    help='Width of the border in stitches'
+    help='Width of the border on top and bottom in rows/stitches'
+)
+@click.option(
+    '--border-left-right',
+    required=True,
+    type=int,
+    help='Width of the border on left and right in stitches'
 )
 @click.option(
     '--background-color',
@@ -80,7 +86,8 @@ def pattern(
     width,
     height,
     image,
-    border_width,
+    border_top_bottom,
+    border_left_right,
     background_color,
     border_color,
     image_size,
@@ -91,11 +98,11 @@ def pattern(
     """Generate a knitting pattern from an image."""
     try:
         # Validate inputs
-        _validate_inputs(width, height, border_width, num_colors)
+        _validate_inputs(width, height, border_top_bottom, border_left_right, num_colors)
 
         click.echo(f"Generating knitting pattern...")
         click.echo(f"  Grid size: {width} x {height} stitches")
-        click.echo(f"  Border: {border_width} stitches ({border_color})")
+        click.echo(f"  Border: {border_top_bottom} rows (top/bottom), {border_left_right} stitches (left/right) ({border_color})")
         click.echo(f"  Background: {background_color}")
         click.echo(f"  Image size: {image_size}")
         click.echo(f"  Colors: {num_colors}")
@@ -130,7 +137,8 @@ def pattern(
         # Step 4: Generate grid
         click.echo("Step 4: Generating stitch grid...")
         grid = grid_generator.create_grid(
-            border_width=border_width,
+            border_top_bottom=border_top_bottom,
+            border_left_right=border_left_right,
             border_color=border_rgb,
             background_color=background_rgb,
             image=loaded_image,
@@ -151,22 +159,24 @@ def pattern(
         raise click.ClickException(f"Unexpected error: {e}")
 
 
-def _validate_inputs(width, height, border_width, num_colors):
+def _validate_inputs(width, height, border_top_bottom, border_left_right, num_colors):
     """Validate CLI inputs."""
     if width <= 0:
         raise click.ClickException("Width must be positive")
     if height <= 0:
         raise click.ClickException("Height must be positive")
-    if border_width < 0:
-        raise click.ClickException("Border width cannot be negative")
-    if border_width * 2 >= width:
+    if border_top_bottom < 0:
+        raise click.ClickException("Border top/bottom cannot be negative")
+    if border_left_right < 0:
+        raise click.ClickException("Border left/right cannot be negative")
+    if border_left_right * 2 >= width:
         raise click.ClickException(
-            f"Border width ({border_width}) is too large for grid width ({width}). "
+            f"Border left/right ({border_left_right}) is too large for grid width ({width}). "
             f"Border must be less than {width // 2}"
         )
-    if border_width * 2 >= height:
+    if border_top_bottom * 2 >= height:
         raise click.ClickException(
-            f"Border width ({border_width}) is too large for grid height ({height}). "
+            f"Border top/bottom ({border_top_bottom}) is too large for grid height ({height}). "
             f"Border must be less than {height // 2}"
         )
     if num_colors <= 0:

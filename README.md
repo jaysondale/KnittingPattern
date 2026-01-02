@@ -30,7 +30,8 @@ python -m knitting_pattern pattern \
   --width <stitches> \
   --height <stitches> \
   --image <filepath> \
-  --border-width <stitches> \
+  --border-top-bottom <rows> \
+  --border-left-right <stitches> \
   --background-color <color> \
   --border-color <color> \
   --image-size <small|medium|large> \
@@ -49,7 +50,8 @@ python -m knitting_pattern pattern \
   --width 100 \
   --height 100 \
   --image superhero.png \
-  --border-width 12 \
+  --border-top-bottom 12 \
+  --border-left-right 12 \
   --background-color "light grey" \
   --border-color navy \
   --image-size large \
@@ -66,7 +68,8 @@ python -m knitting_pattern pattern \
   --width 60 \
   --height 60 \
   --image logo.png \
-  --border-width 5 \
+  --border-top-bottom 5 \
+  --border-left-right 5 \
   --background-color white \
   --border-color black \
   --image-size small \
@@ -74,16 +77,17 @@ python -m knitting_pattern pattern \
   --output logo_pattern.png
 ```
 
-#### Example 3: Landscape Blanket
+#### Example 3: Rectangular Border Blanket
 
-Create a rectangular 120x80 pattern with a landscape image:
+Create a rectangular 120x80 pattern with different border sizes (22 rows top/bottom, 12 stitches left/right):
 
 ```bash
 python -m knitting_pattern pattern \
   --width 120 \
   --height 80 \
   --image landscape.jpg \
-  --border-width 8 \
+  --border-top-bottom 22 \
+  --border-left-right 12 \
   --background-color "sky blue" \
   --border-color "dark green" \
   --image-size medium \
@@ -98,7 +102,9 @@ python -m knitting_pattern pattern \
 - `--width`: Width of the pattern in stitches (must be positive)
 - `--height`: Height of the pattern in stitches (must be positive)
 - `--image`: Path to the image file to use in the pattern
-- `--border-width`: Width of the border in stitches on each side
+- `--border-top-bottom`: Width of the border on top and bottom in rows/stitches
+- `--border-left-right`: Width of the border on left and right in stitches
+  - These can be different to create rectangular borders (e.g., 22 rows on top/bottom, 12 stitches on left/right)
 - `--background-color`: Color name for the background area
 - `--border-color`: Color name for the border
 - `--image-size`: Size of the image (`small`, `medium`, or `large`)
